@@ -59,3 +59,167 @@ Inside the KubeJS folder, it contains the following folders and a `README.txt` f
 - `startup_scripts`
   - Scripts for your custom items, blocks, armor and fluids go in here.
   - This is where you can modify item and armor durability.
+
+Hopefully that explains the majority of folder locations and what their purposes are.
+
+Now let's go over what `events` are, in simplified terms.
+
+An `event` is something that happens. For example, when the recipes event in Minecraft is called, everything in an **event listener** will be triggered. In this case since recipes are handled on the server side of things, it would use the `ServerEvents` listener with `.recipes` attached like so:
+
+```js
+ServerEvents.recipes(event => {})
+```
+Wait, but what does the `=>` mean? Not important, but it is needed. (It's basically short for an arrow function expression.)
+As for the `{}` brackets, those will wrap around your recipes. Let's look at a good example and a bad example using recipes that I am sure you are familiar with. However, this does not dictate how you should format your code as people have different preferences for making their code look *"pretty"*. 
+
+You may see others use `;` even though it is not needed. A quick search through KubeJS support tickets will highlight issues caused with extensive usage of them. See this [video](https://www.youtube.com/watch?v=gsfbh17Ax9I) for more clarification. 
+
+## First Steps with Shaped Recipes
+
+Going to explain this step by step.
+
+1. Click between the curly brackets `{}` to move the text selector between them.
+2. Press your `[Enter]` key.
+3. Ensure your code looks exactly like the code block below.
+
+```js
+ServerEvents.recipes(event => {
+
+})
+```
+Congratulations, you just made a new line.
+
+4. Type `event.shaped` then press the `(` key. Visual Studio Code will automatically make a pair of parentheses.
+
+```js
+ServerEvents.recipes(event => {
+    event.shaped()
+})
+```
+Now for a quick introduction to what a `string` is.
+
+#### Examples of Strings
+
+| String Type | Notes |
+| --- | --- |
+| 'minecraft:iron_sword' | In JavaScript, single quotation marks are usually used. |
+| "minecraft:iron_sword" | Double quote strings are usually used in JSON or whenever a string contains a word like `that's` or `it's` which can be commonly found in tooltips or lang files. |
+| \`minecraft:iron_sword` | Backticks should **only** be used in string templates. |
+
+5. Outputs usually come first, so that will be the first thing to type. For demonstration purposes, we will be using the Netherite Sword as the output result item. Type `'minecraft:netherite_sword'`. **You will notice that VSCode automatically types a pair of single / double / backtick quotes for you so you don't have to type it twice.**
+6. After writing the item ID string, write a `,` comma after the string.
+7. Press Space, then press the `[` bracket key. Again, VSCode will add the closing `]` automatically for you.
+
+Check the code below if it is matching.
+
+```js
+ServerEvents.recipes(event => {
+    event.shaped('minecraft:netherite_sword', [])
+})
+```
+- To elaborate on what `[]` is, it's basically an array. Think of it as a bunch of boxes of soda cans bunched up together.
+
+8. Like what was done previously with the `ServerEvents.recipes` listener, make a new line between the two `[]` brackets. This will define where the ingredients are placed in the 3x3 crafting grid. Check if your code looks like the example below.
+
+```js
+ServerEvents.recipes(event => {
+    event.shaped('minecraft:netherite_sword', [
+        
+    ])
+})
+```
+> [!NOTE]
+> Alignment is automatically handled by KubeJS, so all you need to do is define where the ingredients are.
+
+9. Now we're going to slot the little keys in our printing press typer like ye olden days as a **string array** `[]` with multiple "rows".
+10. After writing the grid out, make an object `{}` after typing a comma after the closing bracket of the string array `[]`.
+
+```js
+ServerEvents.recipes(event => {
+    event.shaped('minecraft:netherite_sword', [
+        'D',
+        'D',
+        'S'
+    ], {})
+})
+```
+- Spaces are interpreted as blank spaces.
+- Letters, numbers and some special characters are accepted*.
+  - Numbers and special characters have to be written as strings in the object `{}` where the items are defined.
+
+### Shaped Recipe Examples
+
+Do this:
+- Use a single recipe event listener to wrap around all of your recipes.
+- Use a recipe ID so that KubeJS does not have to autogenerate a random recipe ID. **This makes it easier to see what recipe failed if you made a mistake**.
+
+```js
+ServerEvents.recipes(event => {
+    event.shaped('minecraft:iron_sword', [
+        'I',
+        'I',
+        'S'
+    ], {
+        I: 'minecraft:iron_sword',
+        S: 'minecraft:stick'
+    }).id('minecraft:iron_sword')
+    event.shaped('minecraft:bow', [
+        'ST ',
+        'S T',
+        'ST '
+    ], {
+        S: 'minecraft:string',
+        T: 'minecraft:stick'
+    }).id('minecraft:bow')
+    event.shaped('4x minecraft:stick', [
+        'P',
+        'P'
+    ], {
+        P: '#minecraft:planks'
+    }).id('minecraft:stick')
+    event.shaped('16x minecraft:glass_pane', [
+        '###',
+        '###'
+    ], {
+        '#': 'minecraft:glass'
+    }).id('minecraft:glass_pane')
+})
+```
+
+**DO NOT** do this:
+
+- DO NOT use multiple event listeners for recipes.
+- DO NOT leave your recipe IDs blank.
+
+```js
+ServerEvents.recipes(event => {
+    event.shaped('minecraft:iron_sword', [
+        'I',
+        'I',
+        'S'
+    ], {
+        I: 'minecraft:iron_sword',
+        S: 'minecraft:stick'
+    })
+})
+
+ServerEvents.recipes(event => {
+    event.shaped('minecraft:bow', [
+        'ST ',
+        'S T',
+        'ST '
+    ], {
+        S: 'minecraft:string',
+        T: 'minecraft:stick'
+    }) 
+})
+
+ServerEvents.recipes(event => {
+    event.shaped('4x minecraft:stick', [
+        'P',
+        'P'
+    ], {
+        P: '#minecraft:planks'
+    })
+})
+```
